@@ -1,11 +1,17 @@
 // app/layout.tsx
 import "./globals.css";
 import Header from "./Header";
-import Providers from "./providers";
+import { Be_Vietnam_Pro } from "next/font/google";
+
+const be_vietnam_pro= Be_Vietnam_Pro({
+  weight: ['100','200','300','400','500','600','700'],
+  subsets: ['latin'],
+  display: 'swap'
+})
 
 export const metadata = {
-  title: "Superblog",
-  description: "A blog app using Next.js and Prisma",
+  title: "UnsplashBox",
+  description: "A Sepo unsplash project",
 };
 
 export default function RootLayout({
@@ -14,14 +20,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={be_vietnam_pro.className}>
       <body>
-        <Providers>
-          <div className="min-h-screen flex flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
-        </Providers>
+        <div className="min-h-screen flex flex-col">
+          <Header />
+          <main className="relative flex-1">{children}</main>
+        </div>
       </body>
     </html>
   );

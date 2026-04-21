@@ -1,56 +1,34 @@
-export const dynamic = "force-dynamic"; // This disables SSG and ISR
 
-import prisma from "@/lib/prisma";
-import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
-import { checkPostTableExists } from "@/lib/db-utils";
 
-export default async function Home() {
-  // Check if the post table exists
-  const tableExists = await checkPostTableExists();
-
-  // If the post table doesn't exist, redirect to setup page
-  if (!tableExists) {
-    redirect("/setup");
-  }
-
-  const posts = await prisma.post.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-    take: 6,
-    include: {
-      author: {
-        select: {
-          name: true,
-        },
-      },
-    },
-  });
+export default function Home() {
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-24 px-8">
-      <h1 className="text-5xl font-extrabold mb-12 text-[#333333]">Recent Posts</h1>
-      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 w-full max-w-6xl mb-8">
-        {posts.map((post) => (
-          <Link key={post.id} href={`/posts/${post.id}`} className="group">
-            <div className="border rounded-lg shadow-md bg-white p-6 hover:shadow-lg transition-shadow duration-300">
-              <h2 className="text-2xl font-semibold text-gray-900 group-hover:underline mb-2">{post.title}</h2>
-              <p className="text-sm text-gray-500">by {post.author ? post.author.name : "Anonymous"}</p>
-              <p className="text-xs text-gray-400 mb-4">
-                {new Date(post.createdAt).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </p>
-              <div className="relative">
-                <p className="text-gray-700 leading-relaxed line-clamp-2">{post.content || "No content available."}</p>
-                <div className="absolute bottom-0 left-0 w-full h-12 bg-linear-to-t from-gray-50 to-transparent" />
-              </div>
-            </div>
-          </Link>
-        ))}
+    <div className="bg-(--background) flex">
+      <div className="relative w-full h-screen flex-1 md:flex-3 xl:flex-5">
+        <Image src={'/hero-left.png'} alt='bg-left' fill sizes="(max-width: 768px) 20vw, (max-width: 1280px) 37.5 vw, 50vw" loading="eager" className="object-cover object-right" />
+      </div>
+      <div className="flex flex-10 flex-col w-full items-center gap-5 py-20 md:py-50 px-5">
+        <h1 className="text-4xl font-extrabold text-[--foregraound]">Search</h1>
+        <p className="text-center">Search high-resolution images from Unsplash</p>
+        <form action={async (formData) => {
+          "use server";
+          const keyword = formData.get("search") as string;
+          if (keyword === "") {
+            return
+          }
+          redirect(`/search/${keyword}`);
+        }} className="relative w-full" autoComplete="off">
+          <input type="text" name="search" id="search" placeholder="Enter your keywords..."
+            className="w-full bg-(--fill-color) border-(--border-color) border-2 p-5 rounded-2xl focus:outline-none" />
+          <button type="submit" className="cursor-pointer">
+            <Image src={'Search.svg'} alt='/Search' width={30} height={30} className="absolute top-4 right-4" />
+          </button>
+        </form>
+      </div>
+      <div className="relative w-full h-screen flex-1 md:flex-3 xl:flex-5">
+        <Image src={'/hero-right.png'} alt='bg-right' fill sizes="(max-width: 768px) 20vw, (max-width: 1280px) 37.5 vw, 50vw" loading="eager" className="object-cover object-left" />
       </div>
     </div>
   );
